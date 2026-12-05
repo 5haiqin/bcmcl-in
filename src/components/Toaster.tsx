@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Radio, CheckCircle2, X } from 'lucide-react'
 import { onRemoteChange } from '../store/demoStore'
 
@@ -49,23 +50,28 @@ export function Toaster() {
   )
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[90] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 print-hide" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-3 right-3 z-[90] flex flex-col gap-2 sm:left-auto sm:right-4 sm:w-[24rem] lg:bottom-4 print-hide" aria-live="polite">
+      <AnimatePresence initial={false}>
       {list.map((t) => (
-        <div
+        <motion.div
           key={t.id}
-          className="pointer-events-auto flex items-start gap-3 rounded-md border border-rule bg-alabaster px-4 py-3 shadow-[0_18px_40px_-20px_rgba(24,26,24,.5)]"
-          style={{ animation: 'toast-in 220ms ease both' }}
+          layout
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
+          className="pointer-events-auto flex items-start gap-3 rounded-xl border border-white/10 bg-night px-4 py-3 text-white shadow-[var(--shadow-lift)]"
         >
-          {t.tone === 'sync' ? <Radio className="mt-0.5 h-4 w-4 shrink-0 text-ochre" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-available" />}
+          {t.tone === 'sync' ? <Radio className="mt-0.5 h-4 w-4 shrink-0 text-amber" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-glow" />}
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold leading-snug text-ink">{t.message}</p>
-            {t.detail && <p className="mt-0.5 text-xs text-ink-soft">{t.detail}</p>}
+            <p className="text-sm font-semibold leading-snug">{t.message}</p>
+            {t.detail && <p className="mt-0.5 text-xs text-white/60">{t.detail}</p>}
           </div>
-          <button type="button" onClick={() => dismiss(t.id)} className="-mr-1 rounded p-0.5 text-ink-soft hover:text-ink" aria-label="Dismiss notification">
+          <button type="button" onClick={() => dismiss(t.id)} className="-mr-1 rounded p-0.5 text-white/60 hover:text-white" aria-label="Dismiss notification">
             <X className="h-4 w-4" />
           </button>
-        </div>
+        </motion.div>
       ))}
+      </AnimatePresence>
     </div>
   )
 }

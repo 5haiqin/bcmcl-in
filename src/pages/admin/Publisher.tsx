@@ -145,10 +145,10 @@ function JobPublisher() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
-      <form onSubmit={submit} noValidate className="grid content-start gap-4 rounded-md border border-rule-strong bg-alabaster p-6">
+      <form onSubmit={submit} noValidate className="grid content-start gap-4 card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-sans text-[1.05rem] font-semibold tracking-normal">New job opening</h3>
-          <button type="button" className="btn btn-ghost btn-sm text-forest" onClick={fillSample}>
+          <button type="button" className="btn btn-ghost btn-sm text-brand" onClick={fillSample}>
             <Sparkles className="h-4 w-4" />
             Fill a sample notice
           </button>
@@ -200,11 +200,11 @@ function JobPublisher() {
         </div>
       </form>
 
-      <LiveList title="On the Openings board" count={jobs.length} viewHref="/#openings">
+      <LiveList title="On the Openings board" count={jobs.length} viewHref="/?hub=jobs#hub">
         {jobs.map((j) => (
           <li key={j.id} className="flex items-start justify-between gap-3 py-3">
             <div className="min-w-0">
-              <p className="text-[0.72rem] font-semibold text-ochre">{j.body}</p>
+              <p className="text-[0.72rem] font-semibold text-amber">{j.body}</p>
               <p className="font-semibold leading-snug">{j.title}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-[0.78rem] text-ink-soft">
                 <span className="mono">{num(j.vacancies)} posts</span>
@@ -268,10 +268,10 @@ function AffairPublisher() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
-      <form onSubmit={submit} noValidate className="grid content-start gap-4 rounded-md border border-rule-strong bg-alabaster p-6">
+      <form onSubmit={submit} noValidate className="grid content-start gap-4 card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-sans text-[1.05rem] font-semibold tracking-normal">New current affairs brief</h3>
-          <button type="button" className="btn btn-ghost btn-sm text-forest" onClick={fillSample}>
+          <button type="button" className="btn btn-ghost btn-sm text-brand" onClick={fillSample}>
             <Sparkles className="h-4 w-4" />
             Fill a sample brief
           </button>
@@ -293,7 +293,7 @@ function AffairPublisher() {
               {examCodes.map((c) => {
                 const on = f.exams.includes(c)
                 return (
-                  <button key={c} type="button" aria-pressed={on} onClick={() => set('exams', on ? f.exams.filter((x) => x !== c) : [...f.exams, c])} className={`mono rounded-sm border px-2.5 py-1.5 text-[0.78rem] font-semibold transition-colors ${on ? 'border-forest bg-forest text-alabaster' : 'border-rule-strong bg-paper hover:border-ink'}`}>
+                  <button key={c} type="button" aria-pressed={on} onClick={() => set('exams', on ? f.exams.filter((x) => x !== c) : [...f.exams, c])} className={`mono rounded-sm border px-2.5 py-1.5 text-[0.78rem] font-semibold transition-colors ${on ? 'border-brand bg-brand text-white' : 'border-line-strong bg-canvas hover:border-ink'}`}>
                     {c}
                   </button>
                 )
@@ -319,7 +319,7 @@ function AffairPublisher() {
         </div>
       </form>
 
-      <LiveList title="In the Current Affairs list" count={affairs.length} viewHref="/#updates">
+      <LiveList title="In the Current Affairs list" count={affairs.length} viewHref="/?hub=affairs#hub">
         {affairs.map((a) => (
           <li key={a.id} className="flex items-start justify-between gap-3 py-3">
             <div className="min-w-0">
@@ -345,17 +345,18 @@ function AffairPublisher() {
 
 function LiveList({ title, count, viewHref, children }: { title: string; count: number; viewHref: string; children: ReactNode }) {
   return (
-    <section className="flex max-h-[44rem] flex-col rounded-md border border-rule-strong bg-alabaster" aria-label={title}>
-      <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-4">
-        <h3 className="font-sans text-[1rem] font-semibold tracking-normal">
+    <section className="flex max-h-[44rem] flex-col card" aria-label={title}>
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <h3 className="min-w-0 font-sans text-[1rem] font-semibold tracking-normal">
           {title} <span className="mono ml-1 text-ink-soft">{count}</span>
         </h3>
-        <a href={viewHref} target="_blank" rel="noopener" className="link inline-flex items-center gap-1 text-[0.85rem] font-semibold">
-          View on website
+        <a href={viewHref} target="_blank" rel="noopener" className="link inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[0.85rem] font-semibold">
+          <span className="sm:hidden">View</span>
+          <span className="hidden sm:inline">View on website</span>
           <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
-      <ul className="flex-1 divide-y divide-rule overflow-y-auto px-5">{children}</ul>
+      <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">{children}</ul>
     </section>
   )
 }
@@ -369,14 +370,14 @@ export function Publisher() {
           <h2 className="text-[1.7rem]">Publisher</h2>
           <p className="max-w-2xl text-[0.9rem] text-ink-soft">What you publish appears at once on the public website and in every open Student Portal — no refresh needed.</p>
         </div>
-        <div role="tablist" aria-label="What to publish" className="inline-flex rounded-sm border border-rule-strong bg-alabaster p-1">
+        <div role="tablist" aria-label="What to publish" className="inline-flex rounded-sm border border-line-strong bg-card p-1">
           {(
             [
               ['job', 'Job Opening'],
               ['affair', 'Current Affairs Brief'],
             ] as const
           ).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-[3px] px-4 py-2 text-[0.9rem] font-semibold transition-colors ${tab === id ? 'bg-forest text-alabaster' : 'text-ink-soft hover:text-ink'}`}>
+            <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-[3px] px-4 py-2 text-[0.9rem] font-semibold transition-colors ${tab === id ? 'bg-brand text-white' : 'text-ink-soft hover:text-ink'}`}>
               {label}
             </button>
           ))}

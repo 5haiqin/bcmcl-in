@@ -9,25 +9,25 @@ import { library } from '../data/libraryConfig'
 export function CrestMark({ className = '', title = 'BCMCL emblem' }: { className?: string; title?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} role="img" aria-label={title}>
-      <path d="M7 45V20.5C7 11.4 14.6 4 24 4s17 7.4 17 16.5V45Z" fill="#1B4332" />
-      <path d="M11.5 45V21c0-6.9 5.6-12.5 12.5-12.5S36.5 14.1 36.5 21v24" fill="none" stroke="#FFFDF9" strokeOpacity=".35" strokeWidth=".9" />
+      <path d="M7 45V20.5C7 11.4 14.6 4 24 4s17 7.4 17 16.5V45Z" fill="#0F7657" />
+      <path d="M11.5 45V21c0-6.9 5.6-12.5 12.5-12.5S36.5 14.1 36.5 21v24" fill="none" stroke="#FFFFFF" strokeOpacity=".35" strokeWidth=".9" />
       {/* flame */}
-      <path d="M24 11.2c2.9 3.3 4.1 5.6 4.1 7.7a4.1 4.1 0 0 1-8.2 0c0-2.1 1.2-4.4 4.1-7.7Z" fill="#E3A06A" />
-      <path d="M24 15.4c1.1 1.4 1.6 2.4 1.6 3.3a1.6 1.6 0 0 1-3.2 0c0-.9.5-1.9 1.6-3.3Z" fill="#FFFDF9" />
+      <path d="M24 11.2c2.9 3.3 4.1 5.6 4.1 7.7a4.1 4.1 0 0 1-8.2 0c0-2.1 1.2-4.4 4.1-7.7Z" fill="#F59E0B" />
+      <path d="M24 15.4c1.1 1.4 1.6 2.4 1.6 3.3a1.6 1.6 0 0 1-3.2 0c0-.9.5-1.9 1.6-3.3Z" fill="#FFFFFF" />
       {/* diya */}
-      <path d="M16.4 24.2h15.2c-.6 3.6-3.8 5.8-7.6 5.8s-7-2.2-7.6-5.8Z" fill="#FFFDF9" />
-      <path d="M31.6 24.2l2.2-1.3" stroke="#FFFDF9" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M16.4 24.2h15.2c-.6 3.6-3.8 5.8-7.6 5.8s-7-2.2-7.6-5.8Z" fill="#FFFFFF" />
+      <path d="M31.6 24.2l2.2-1.3" stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" />
       {/* open book */}
-      <path d="M11.8 41.2c4.2-2.3 8.3-2.3 12.2 0 3.9-2.3 8-2.3 12.2 0v-7.3c-4.2-2.3-8.3-2.3-12.2 0-3.9-2.3-8-2.3-12.2 0Z" fill="#FFFDF9" />
-      <path d="M24 33.9v7.3" stroke="#1B4332" strokeWidth="1" />
-      <path d="M14.5 36.2c2.4-.9 4.8-.9 7 .2M26.5 36.4c2.2-1.1 4.6-1.1 7-.2" stroke="#1B4332" strokeOpacity=".5" strokeWidth=".7" fill="none" />
+      <path d="M11.8 41.2c4.2-2.3 8.3-2.3 12.2 0 3.9-2.3 8-2.3 12.2 0v-7.3c-4.2-2.3-8.3-2.3-12.2 0-3.9-2.3-8-2.3-12.2 0Z" fill="#FFFFFF" />
+      <path d="M24 33.9v7.3" stroke="#0F7657" strokeWidth="1" />
+      <path d="M14.5 36.2c2.4-.9 4.8-.9 7 .2M26.5 36.4c2.2-1.1 4.6-1.1 7-.2" stroke="#0F7657" strokeOpacity=".5" strokeWidth=".7" fill="none" />
     </svg>
   )
 }
 
-export function CrestSeal({ className = '', tone = 'forest' }: { className?: string; tone?: 'forest' | 'ochre' | 'ink' }) {
+export function CrestSeal({ className = '', tone = 'brand' }: { className?: string; tone?: 'brand' | 'amber' | 'ink' }) {
   const id = useId().replace(/:/g, '')
-  const color = tone === 'ochre' ? '#A85324' : tone === 'ink' ? '#181A18' : '#1B4332'
+  const color = tone === 'amber' ? '#D97706' : tone === 'ink' ? '#0F1715' : '#0F7657'
   return (
     <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`${library.name} seal`}>
       <defs>
@@ -74,28 +74,22 @@ export function CrestSeal({ className = '', tone = 'forest' }: { className?: str
 function CrestPaths() {
   return (
     <>
-      <path d="M7 45V20.5C7 11.4 14.6 4 24 4s17 7.4 17 16.5V45Z" fill="#1B4332" />
-      <path d="M24 11.2c2.9 3.3 4.1 5.6 4.1 7.7a4.1 4.1 0 0 1-8.2 0c0-2.1 1.2-4.4 4.1-7.7Z" fill="#E3A06A" />
-      <path d="M16.4 24.2h15.2c-.6 3.6-3.8 5.8-7.6 5.8s-7-2.2-7.6-5.8Z" fill="#FFFDF9" />
-      <path d="M11.8 41.2c4.2-2.3 8.3-2.3 12.2 0 3.9-2.3 8-2.3 12.2 0v-7.3c-4.2-2.3-8.3-2.3-12.2 0-3.9-2.3-8-2.3-12.2 0Z" fill="#FFFDF9" />
-      <path d="M24 33.9v7.3" stroke="#1B4332" strokeWidth="1" />
+      <path d="M7 45V20.5C7 11.4 14.6 4 24 4s17 7.4 17 16.5V45Z" fill="#0F7657" />
+      <path d="M24 11.2c2.9 3.3 4.1 5.6 4.1 7.7a4.1 4.1 0 0 1-8.2 0c0-2.1 1.2-4.4 4.1-7.7Z" fill="#F59E0B" />
+      <path d="M16.4 24.2h15.2c-.6 3.6-3.8 5.8-7.6 5.8s-7-2.2-7.6-5.8Z" fill="#FFFFFF" />
+      <path d="M11.8 41.2c4.2-2.3 8.3-2.3 12.2 0 3.9-2.3 8-2.3 12.2 0v-7.3c-4.2-2.3-8.3-2.3-12.2 0-3.9-2.3-8-2.3-12.2 0Z" fill="#FFFFFF" />
+      <path d="M24 33.9v7.3" stroke="#0F7657" strokeWidth="1" />
     </>
   )
 }
 
-export function Wordmark({ compact = false }: { compact?: boolean }) {
+export function Wordmark({ compact = false, dark = false }: { compact?: boolean; dark?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <CrestMark className="h-9 w-9 shrink-0" />
+      <CrestMark className="h-8 w-8 shrink-0" />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.32rem] font-[520] tracking-[-0.02em] text-ink">BCMCL</span>
-        {!compact && (
-          <span className="mt-1 hidden text-[0.68rem] font-medium leading-tight text-ink-soft sm:block">
-            Bidhan Chandra Memorial
-            <br />
-            Competition Library
-          </span>
-        )}
+        <span className={`font-display text-[1.2rem] font-bold tracking-[-0.03em] ${dark ? 'text-white' : 'text-ink'}`}>BCMCL</span>
+        {!compact && <span className={`mt-1 hidden text-[0.66rem] font-medium leading-tight xl:block ${dark ? 'text-white/60' : 'text-ink-soft'}`}>Competition Library · Burnpur</span>}
       </span>
     </span>
   )

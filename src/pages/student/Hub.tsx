@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Bookmark, BookmarkCheck, Search } from 'lucide-react'
+import { Bookmark, BookmarkCheck, Briefcase, Newspaper, Search } from 'lucide-react'
+import { SegmentedTabs } from '../../components/SegmentedTabs'
 import type { AffairCategory, CurrentAffair, DemoStudent, ExamBody, JobOpening } from '../../data/libraryConfig'
 import { actions, emptyProgress, useDemo } from '../../store/demoStore'
 import { formatDate, num } from '../../lib/format'
@@ -18,7 +19,7 @@ function Chips<T extends string>({ items, value, onChange, label }: { items: T[]
           role="radio"
           aria-checked={value === c}
           onClick={() => onChange(c)}
-          className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[0.85rem] font-medium transition-colors ${value === c ? 'border-forest bg-forest text-alabaster' : 'border-rule-strong bg-alabaster text-ink hover:border-ink'}`}
+          className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[0.85rem] font-medium transition-colors ${value === c ? 'border-brand bg-brand text-white' : 'border-line-strong bg-card text-ink hover:border-ink'}`}
         >
           {c}
         </button>
@@ -29,7 +30,7 @@ function Chips<T extends string>({ items, value, onChange, label }: { items: T[]
 
 function BookmarkButton({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={on} aria-label={on ? `Remove bookmark: ${label}` : `Bookmark: ${label}`} title={on ? 'Remove bookmark' : 'Bookmark'} className={`grid h-9 w-9 shrink-0 place-items-center rounded-sm border transition-colors ${on ? 'border-ochre bg-ochre-tint text-ochre' : 'border-rule-strong text-ink-soft hover:border-ink hover:text-ink'}`}>
+    <button type="button" onClick={onClick} aria-pressed={on} aria-label={on ? `Remove bookmark: ${label}` : `Bookmark: ${label}`} title={on ? 'Remove bookmark' : 'Bookmark'} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors ${on ? 'border-amber bg-amber-tint text-amber' : 'border-line-strong text-ink-soft hover:border-ink hover:text-ink'}`}>
       {on ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
     </button>
   )
@@ -42,18 +43,16 @@ export function Hub({ student, view, onView }: { student: DemoStudent; view: 'af
 
   return (
     <div>
-      <div role="tablist" aria-label="Hub" className="inline-flex rounded-sm border border-rule-strong bg-alabaster p-1">
-        {(
-          [
-            ['affairs', `Current Affairs (${affairs.length})`],
-            ['jobs', `Govt Job Openings (${jobs.length})`],
-          ] as const
-        ).map(([id, label]) => (
-          <button key={id} role="tab" type="button" aria-selected={view === id} onClick={() => onView(id)} className={`rounded-[3px] px-4 py-2 text-[0.9rem] font-semibold transition-colors ${view === id ? 'bg-forest text-alabaster' : 'text-ink-soft hover:text-ink'}`}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs
+        id="student-hub"
+        label="Affairs and jobs"
+        value={view}
+        onChange={onView}
+        items={[
+          { id: 'affairs', label: `Current Affairs (${affairs.length})`, short: `Affairs (${affairs.length})`, icon: Newspaper },
+          { id: 'jobs', label: `Govt Job Openings (${jobs.length})`, short: `Jobs (${jobs.length})`, icon: Briefcase },
+        ]}
+      />
       <div className="mt-6">{view === 'affairs' ? <AffairsTab student={student} affairs={affairs} bookmarks={progress.bookmarksCA} revised={progress.revisedCA} /> : <JobsTab student={student} jobs={jobs} bookmarks={progress.bookmarksJobs} />}</div>
     </div>
   )
@@ -88,7 +87,7 @@ function AffairsTab({ student, affairs, bookmarks, revised }: { student: DemoStu
             <input className="field pl-9" type="search" placeholder="Search briefs" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
           <label className="flex shrink-0 cursor-pointer items-center gap-2 text-[0.88rem]">
-            <input type="checkbox" className="h-4 w-4 accent-[var(--color-forest)]" checked={onlySaved} onChange={(e) => setOnlySaved(e.target.checked)} />
+            <input type="checkbox" className="h-4 w-4 accent-[var(--color-brand)]" checked={onlySaved} onChange={(e) => setOnlySaved(e.target.checked)} />
             Bookmarked
           </label>
         </div>
@@ -98,7 +97,7 @@ function AffairsTab({ student, affairs, bookmarks, revised }: { student: DemoStu
       </p>
 
       {list.length === 0 ? (
-        <div className="mt-6 rounded-md border border-dashed border-rule-strong p-10 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-line-strong p-8 text-center">
           <p className="font-semibold">No briefs match these filters.</p>
           <button
             type="button"
@@ -117,7 +116,7 @@ function AffairsTab({ student, affairs, bookmarks, revised }: { student: DemoStu
           {list.map((a) => {
             const isRevised = revised.includes(a.id)
             return (
-              <li key={a.id} className={`rounded-md border bg-alabaster p-5 transition-colors ${isRevised ? 'border-rule' : 'border-rule-strong'}`}>
+              <li key={a.id} className={`rounded-2xl border bg-card p-4 shadow-[var(--shadow-card)] transition-colors sm:p-5 ${isRevised ? 'border-line opacity-80' : 'border-line'}`}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-[0.78rem] text-ink-soft">
@@ -125,16 +124,16 @@ function AffairsTab({ student, affairs, bookmarks, revised }: { student: DemoStu
                       <span className="mono">{formatDate(a.date)}</span>
                       <ExamCodes codes={a.exams} />
                     </div>
-                    <button type="button" onClick={() => setOpen(a)} className={`mt-2 text-left font-display text-[1.3rem] leading-snug hover:text-forest ${isRevised ? 'text-ink-soft' : ''}`}>
+                    <button type="button" onClick={() => setOpen(a)} className={`mt-2 text-left font-display text-[1.1rem] font-semibold leading-snug tracking-[-0.02em] hover:text-brand ${isRevised ? 'text-ink-soft' : ''}`}>
                       {a.title}
                     </button>
                     <p className="mt-1.5 line-clamp-2 text-[0.92rem] text-ink-soft">{a.summary}</p>
                   </div>
                   <BookmarkButton on={bookmarks.includes(a.id)} onClick={() => actions.toggleBookmarkCA(student.id, a.id)} label={a.title} />
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-3">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
                   <label className="flex cursor-pointer items-center gap-2 text-[0.88rem]">
-                    <input type="checkbox" className="h-4 w-4 accent-[var(--color-forest)]" checked={isRevised} onChange={() => actions.toggleRevisedCA(student.id, a.id)} />
+                    <input type="checkbox" className="h-4 w-4 accent-[var(--color-brand)]" checked={isRevised} onChange={() => actions.toggleRevisedCA(student.id, a.id)} />
                     Mark revised
                   </label>
                   <button type="button" onClick={() => setOpen(a)} className="link text-[0.88rem] font-semibold">
@@ -162,12 +161,12 @@ function JobsTab({ student, jobs, bookmarks }: { student: DemoStudent; jobs: Job
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <Chips items={bodies} value={body} onChange={setBody} label="Exam body" />
         <label className="flex cursor-pointer items-center gap-2 text-[0.88rem]">
-          <input type="checkbox" className="h-4 w-4 accent-[var(--color-forest)]" checked={onlySaved} onChange={(e) => setOnlySaved(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4 accent-[var(--color-brand)]" checked={onlySaved} onChange={(e) => setOnlySaved(e.target.checked)} />
           Bookmarked only
         </label>
       </div>
       {list.length === 0 ? (
-        <div className="mt-6 rounded-md border border-dashed border-rule-strong p-10 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-line-strong p-8 text-center">
           <p className="font-semibold">No openings match these filters.</p>
           <button
             type="button"
@@ -181,11 +180,35 @@ function JobsTab({ student, jobs, bookmarks }: { student: DemoStudent; jobs: Job
           </button>
         </div>
       ) : (
-        <div className="relative mt-5 overflow-x-auto rounded-md border border-rule-strong bg-alabaster">
+        <>
+        <ul className="mt-5 grid gap-3 md:hidden">
+          {list.map((j) => (
+            <li key={j.id} className="card p-4">
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <span className="mono text-[0.72rem] font-semibold text-amber">{j.body}</span>
+                  <p className="font-semibold leading-snug">{j.title}</p>
+                  <p className="text-[0.8rem] text-ink-soft">{j.organisation}</p>
+                </div>
+                <BookmarkButton on={bookmarks.includes(j.id)} onClick={() => actions.toggleBookmarkJob(student.id, j.id)} label={j.title} />
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <DeadlineBadge lastDate={j.lastDate} />
+                <span className="text-[0.8rem] text-ink-soft">
+                  <span className="mono font-semibold text-ink">{num(j.vacancies)}</span> posts
+                </span>
+              </div>
+              <button type="button" className="btn btn-secondary btn-sm mt-3 w-full" onClick={() => setOpen(j)}>
+                View Full Notification Brief
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="relative mt-5 hidden overflow-x-auto card md:block">
           <table className="w-full min-w-[46rem] text-left text-[0.92rem]">
             <caption className="sr-only">Government job openings</caption>
             <thead>
-              <tr className="border-b border-rule text-[0.76rem] text-ink-soft">
+              <tr className="border-b border-line text-[0.76rem] text-ink-soft">
                 <th scope="col" className="px-5 py-3 font-medium">Opening</th>
                 <th scope="col" className="px-3 py-3 text-right font-medium">Vacancies</th>
                 <th scope="col" className="px-3 py-3 font-medium">Qualification</th>
@@ -195,11 +218,11 @@ function JobsTab({ student, jobs, bookmarks }: { student: DemoStudent; jobs: Job
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-rule">
+            <tbody className="divide-y divide-line">
               {list.map((j) => (
                 <tr key={j.id} className="align-top">
                   <td className="px-5 py-4">
-                    <span className="mono text-[0.72rem] font-semibold text-ochre">{j.body}</span>
+                    <span className="mono text-[0.72rem] font-semibold text-amber">{j.body}</span>
                     <p className="font-semibold leading-snug">{j.title}</p>
                     <p className="text-[0.8rem] text-ink-soft">{j.organisation}</p>
                   </td>
@@ -222,6 +245,7 @@ function JobsTab({ student, jobs, bookmarks }: { student: DemoStudent; jobs: Job
             </tbody>
           </table>
         </div>
+        </>
       )}
       <JobDrawer job={open} onClose={() => setOpen(null)} studentLink={false} />
     </div>

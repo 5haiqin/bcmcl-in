@@ -46,9 +46,9 @@ function QuestionForm({ initial, submitLabel, onSave, onCancel }: { initial: Qui
         <legend className="label">Options · select the correct answer</legend>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {draft.options.map((o, i) => (
-            <div key={i} className={`flex items-center gap-2 rounded-sm border bg-paper pl-2 transition-colors ${draft.answer === i ? 'border-available' : 'border-rule-strong'}`}>
+            <div key={i} className={`flex items-center gap-2 rounded-sm border bg-canvas pl-2 transition-colors ${draft.answer === i ? 'border-brand' : 'border-line-strong'}`}>
               <label className="flex cursor-pointer items-center gap-1.5 pr-1" title={`Mark option ${letters[i]} correct`}>
-                <input type="radio" name={`answer-${draft.id}`} className="h-4 w-4 accent-[var(--color-forest)]" checked={draft.answer === i} onChange={() => set('answer', i)} />
+                <input type="radio" name={`answer-${draft.id}`} className="h-4 w-4 accent-[var(--color-brand)]" checked={draft.answer === i} onChange={() => set('answer', i)} />
                 <span className="mono text-[0.8rem] font-bold">{letters[i]}</span>
                 <span className="sr-only">is the correct answer</span>
               </label>
@@ -93,11 +93,11 @@ function QuestionForm({ initial, submitLabel, onSave, onCancel }: { initial: Qui
 
 function ActiveSwitch({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className="flex items-center gap-2 text-[0.82rem] font-medium">
-      <span className={`relative h-5 w-9 rounded-full transition-colors ${on ? 'bg-forest' : 'bg-rule-strong'}`}>
-        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-alabaster shadow transition-transform ${on ? 'translate-x-[1.15rem]' : 'translate-x-0.5'}`} />
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className="inline-flex min-h-9 items-center gap-2 text-[0.82rem] font-medium">
+      <span className={`flex h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors ${on ? 'justify-end bg-brand' : 'justify-start bg-line-strong'}`}>
+        <span className="block h-4 w-4 rounded-full bg-card shadow" />
       </span>
-      <span className={on ? 'text-forest' : 'text-ink-soft'}>{on ? 'Active' : 'Off'}</span>
+      <span className={on ? 'text-brand' : 'text-ink-soft'}>{on ? 'Active' : 'Off'}</span>
     </button>
   )
 }
@@ -130,7 +130,7 @@ export function QuestionManager() {
       </div>
 
       {adding && (
-        <section className="mt-5 rounded-md border-2 border-forest/40 bg-alabaster p-5 sm:p-6" aria-labelledby="new-q">
+        <section className="mt-5 rounded-md border-2 border-brand/40 bg-card p-5 sm:p-6" aria-labelledby="new-q">
           <h3 id="new-q" className="mb-4 font-sans text-[1rem] font-semibold tracking-normal">
             New question
           </h3>
@@ -150,14 +150,14 @@ export function QuestionManager() {
       )}
 
       {questions.length === 0 ? (
-        <div className="mt-6 rounded-md border border-dashed border-rule-strong p-10 text-center">
+        <div className="mt-6 rounded-md border border-dashed border-line-strong p-10 text-center">
           <p className="font-semibold">The question bank is empty.</p>
           <p className="mt-1 text-[0.9rem] text-ink-soft">Add a question to run the quiz.</p>
         </div>
       ) : (
         <ol className="mt-5 grid gap-3">
           {questions.map((q, i) => (
-            <li key={q.id} className={`rounded-md border bg-alabaster ${q.active ? 'border-rule-strong' : 'border-dashed border-rule-strong bg-paper'}`}>
+            <li key={q.id} className={`rounded-md border bg-card ${q.active ? 'border-line-strong' : 'border-dashed border-line-strong bg-canvas'}`}>
               {editing === q.id ? (
                 <div className="p-5 sm:p-6">
                   <p className="mb-4 font-semibold">Editing question {i + 1}</p>
@@ -174,13 +174,13 @@ export function QuestionManager() {
                 </div>
               ) : (
                 <div className="grid gap-4 p-5 sm:grid-cols-[auto_1fr_auto] sm:gap-5">
-                  <span className={`mono grid h-9 w-9 place-items-center rounded-sm text-[0.9rem] font-bold ${q.active ? 'bg-forest text-alabaster' : 'bg-parchment text-ink-soft'}`}>{i + 1}</span>
+                  <span className={`mono grid h-9 w-9 place-items-center rounded-sm text-[0.9rem] font-bold ${q.active ? 'bg-brand text-white' : 'bg-mist text-ink-soft'}`}>{i + 1}</span>
                   <div className={`min-w-0 ${q.active ? '' : 'opacity-60'}`}>
-                    <p className="text-[0.78rem] font-medium text-ochre">{q.topic}</p>
+                    <p className="text-[0.78rem] font-medium text-amber">{q.topic}</p>
                     <p className="mt-0.5 font-semibold leading-snug">{q.question}</p>
                     <ul className="mt-2.5 grid gap-x-5 gap-y-1 text-[0.88rem] sm:grid-cols-2">
                       {q.options.map((o, oi) => (
-                        <li key={oi} className={`flex items-baseline gap-2 ${oi === q.answer ? 'font-semibold text-forest' : 'text-ink-soft'}`}>
+                        <li key={oi} className={`flex items-baseline gap-2 ${oi === q.answer ? 'font-semibold text-brand' : 'text-ink-soft'}`}>
                           <span className="mono text-[0.75rem]">{letters[oi]}</span>
                           {o}
                           {oi === q.answer && <Check className="h-3.5 w-3.5 shrink-0 self-center" aria-label="correct answer" />}

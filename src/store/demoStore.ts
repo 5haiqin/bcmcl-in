@@ -6,7 +6,7 @@
  * made in the Admin tab (switching the quiz on, publishing results, posting a
  * job) therefore appears in the Student tab and on the website immediately.
  */
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import {
   currentAffairs as seedAffairs,
   demoStudents,
@@ -18,9 +18,10 @@ import {
   syllabus,
   type AddOn,
   type CurrentAffair,
+  type DemoStudent,
   type JobOpening,
-  type PlanId,
   type QuizQuestion,
+  type ShiftId,
   type SyllabusKey,
   type TargetExam,
 } from '../data/libraryConfig'
@@ -38,10 +39,9 @@ export interface Enquiry {
   mobile: string
   email: string
   exam: TargetExam
-  shiftOption: string
-  seat: string
+  shift: ShiftId
+  desk: string
   addOns: AddOn['id'][]
-  plan: PlanId
   monthly: number
   submittedAt: number
   status: EnquiryStatus
@@ -105,6 +105,8 @@ export interface DemoState {
   currentAffairs: CurrentAffair[]
   jobs: JobOpening[]
   enquiries: Enquiry[]
+  /** Passes created with Quick Sign-Up. */
+  members: DemoStudent[]
   progress: Record<string, StudentProgress>
 }
 
@@ -114,7 +116,7 @@ export interface DemoState {
 
 const STORAGE_KEY = 'bcmcl:demo-state'
 const CHANNEL_NAME = 'bcmcl-live-sync'
-const SCHEMA = 4
+const SCHEMA = 5
 const DAY = 86_400_000
 
 export const TAB_ID = Math.random().toString(36).slice(2, 10)
@@ -203,6 +205,7 @@ function createSeedState(): DemoState {
     currentAffairs: seedAffairs.map((a) => ({ ...a })),
     jobs: seedJobs.map((j) => ({ ...j })),
     enquiries: seedEnquiries.map((e) => ({ ...e })),
+    members: [],
     progress: seedProgress(),
   }
 }
@@ -454,6 +457,14 @@ export const actions = {
     }))
   },
 
+  /* Quick Sign-Up passes */
+  addMember(m: DemoStudent) {
+    setState(`${m.name} signed up for a ${m.exam} pass`, (s) => ({ ...s, members: [...s.members, m] }))
+  },
+  updateMember(id: string, patch: Partial<Pick<DemoStudent, 'name' | 'exam' | 'syllabusKey'>>) {
+    setState('Membership pass updated', (s) => ({ ...s, members: s.members.map((m) => (m.id === id ? { ...m, ...patch } : m)) }))
+  },
+
   /* Student progress */
   logStudy(studentId: string, minutes: number) {
     const key = localDateKey()
@@ -511,21 +522,27 @@ function subscribeSession(l: Listener) {
 }
 
 export const STUDENT_SESSION_KEY = 'bcmcl:student'
-export const ADMIN_SESSION_KEY = 'bcmcl:admin'
+export const DEFAULT_STUDENT_ID = demoStudents[0].id
 
 export function useSessionValue(key: string): string | null {
-  return useSyncExternalStore(
-    subscribeSession,
-    () => readSession(key),
-    () => null,
-  )
+  return useSyncExternalStore(subscribeSession, () => readSession(key), () => null)
+}
+
+/** Every pass the portal can open: the three demo aspirants plus Quick Sign-Up passes. */
+export function useAllStudents(): DemoStudent[] {
+  const members = useDemo((s) => s.members)
+  return useMemo(() => [...demoStudents, ...members], [members])
+}
+
+/** The aspirant this tab is viewing as. Defaults to the first demo aspirant, so there is never a login wall. */
+export function useActiveStudent(): DemoStudent {
+  const id = useSessionValue(STUDENT_SESSION_KEY)
+  const all = useAllStudents()
+  return all.find((s) => s.id === id) ?? all[0]
 }
 
 export const session = {
-  loginStudent: (id: string) => writeSession(STUDENT_SESSION_KEY, id),
-  logoutStudent: () => writeSession(STUDENT_SESSION_KEY, null),
-  loginAdmin: () => writeSession(ADMIN_SESSION_KEY, '1'),
-  logoutAdmin: () => writeSession(ADMIN_SESSION_KEY, null),
+  switchStudent: (id: string) => writeSession(STUDENT_SESSION_KEY, id),
   read: readSession,
-  write: writeSession,
+  write: (key: string, value: string | null) => writeSession(key, value),
 }

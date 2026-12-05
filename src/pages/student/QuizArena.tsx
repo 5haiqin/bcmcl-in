@@ -142,8 +142,8 @@ function Lobby({
   const totalSec = count * perQ
   return (
     <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-      <div className={`overflow-hidden rounded-md border ${live ? 'border-live/40' : 'border-rule-strong'} bg-alabaster`}>
-        <div className={`flex items-center gap-3 px-6 py-3 text-[0.9rem] font-semibold ${live ? 'bg-live text-white' : 'bg-parchment text-ink-soft'}`} aria-live="polite">
+      <div className={`overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)] ${live ? 'border-live/40' : 'border-line'}`}>
+        <div className={`flex items-center gap-3 px-5 py-3 text-[0.88rem] font-semibold sm:px-6 ${live ? 'bg-live text-white' : 'bg-mist text-ink-soft'}`} aria-live="polite">
           {live ? (
             <>
               <span className="live-dot !bg-white" />
@@ -151,21 +151,21 @@ function Lobby({
             </>
           ) : (
             <>
-              <Radio className="h-4 w-4 animate-pulse text-ochre motion-reduce:animate-none" />
+              <Radio className="h-4 w-4 animate-pulse text-amber motion-reduce:animate-none" />
               Waiting for the Quiz Master to turn on the switch…
             </>
           )}
         </div>
-        <div className="p-6 sm:p-8">
+        <div className="p-5 sm:p-8">
           <p className="text-[0.85rem] text-ink-soft">{category}</p>
-          <h2 className="mt-1 text-[2rem] sm:text-[2.4rem]">{title}</h2>
-          <dl className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-rule bg-rule">
+          <h2 className="mt-1 text-[1.6rem] sm:text-[2.2rem]">{title}</h2>
+          <dl className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-line bg-line">
             {[
               ['Questions', String(count)],
               ['Per question', `${perQ}s`],
               ['At most', formatDuration(totalSec)],
             ].map(([k, v]) => (
-              <div key={k} className="bg-paper px-4 py-3">
+              <div key={k} className="bg-canvas px-4 py-3">
                 <dt className="text-[0.75rem] text-ink-soft">{k}</dt>
                 <dd className="mono mt-0.5 text-[1.4rem] font-semibold">{v}</dd>
               </div>
@@ -179,7 +179,7 @@ function Lobby({
             <li>The top three receive a printable Certificate of Merit.</li>
           </ul>
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <button type="button" onClick={onStart} disabled={!live || !count} className={`btn ${live ? 'btn-live' : 'btn-secondary'} min-w-[12rem]`}>
+            <button type="button" onClick={onStart} disabled={!live || !count} className={`btn btn-lg w-full sm:w-auto sm:min-w-[12rem] ${live ? 'btn-live' : 'btn-secondary'}`}>
               {live ? 'Start Quiz' : (
                 <>
                   <Lock className="h-4 w-4" />
@@ -192,9 +192,9 @@ function Lobby({
         </div>
       </div>
 
-      <aside className="rounded-md border border-rule-strong bg-alabaster p-6">
+      <aside className="card p-5 sm:p-6">
         <h3 className="font-sans text-[0.95rem] font-semibold tracking-normal">Past quizzes</h3>
-        <ul className="mt-3 divide-y divide-rule">
+        <ul className="mt-3 divide-y divide-line">
           {history
             .slice()
             .reverse()
@@ -307,27 +307,27 @@ function ExamScreen({
 
   return (
     <div className="mx-auto max-w-3xl">
-      {entryClosed && <p className="mb-4 rounded-sm border border-ochre/30 bg-ochre-tint px-4 py-2.5 text-[0.88rem] text-ochre">The Quiz Master has closed entry for new members. Finish your attempt — it will still be counted.</p>}
-      <div className="overflow-hidden rounded-md border border-rule-strong bg-alabaster">
-        <div className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3 sm:px-7">
+      {entryClosed && <p className="mb-4 rounded-sm border border-amber/30 bg-amber-tint px-4 py-2.5 text-[0.88rem] text-amber">The Quiz Master has closed entry for new members. Finish your attempt — it will still be counted.</p>}
+      <div className="overflow-hidden card">
+        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 sm:px-7">
           <p className="truncate text-[0.88rem] text-ink-soft">{quizTitle}</p>
           <p className="mono shrink-0 text-[0.9rem] font-semibold">
             Question {run.index + 1} of {total}
           </p>
         </div>
-        <div className="h-1.5 w-full bg-parchment" role="progressbar" aria-label="Time left for this question" aria-valuemin={0} aria-valuemax={run.perQ} aria-valuenow={Math.ceil(remaining)}>
-          <div className={`h-full transition-[width] duration-150 ease-linear ${urgent ? 'bg-live' : 'bg-forest'}`} style={{ width: `${pctLeft}%` }} />
+        <div className="h-1.5 w-full bg-mist" role="progressbar" aria-label="Time left for this question" aria-valuemin={0} aria-valuemax={run.perQ} aria-valuenow={Math.ceil(remaining)}>
+          <div className={`h-full transition-[width] duration-150 ease-linear ${urgent ? 'bg-live' : 'bg-brand'}`} style={{ width: `${pctLeft}%` }} />
         </div>
-        <div className="px-5 py-7 sm:px-9 sm:py-9">
+        <div className="px-4 py-6 sm:px-9 sm:py-9">
           <div className="flex items-start justify-between gap-6">
-            <p className="text-[0.82rem] font-semibold text-ochre">{q.topic}</p>
+            <p className="text-[0.82rem] font-semibold text-amber">{q.topic}</p>
             <p className={`mono flex items-center gap-1.5 text-[2.2rem] font-semibold leading-none tabular-nums ${urgent ? 'text-live' : 'text-ink'}`} aria-live="off">
               <Clock className="h-5 w-5" />
               {Math.ceil(remaining)}
               <span className="text-[1rem] text-ink-soft">s</span>
             </p>
           </div>
-          <h2 className="mt-3 text-[1.55rem] leading-snug sm:text-[1.9rem]" style={{ fontVariationSettings: '"opsz" 40' }}>
+          <h2 className="mt-3 text-[1.3rem] leading-snug sm:text-[1.75rem]">
             {q.question}
           </h2>
           <div className="mt-7 grid gap-3" role="radiogroup" aria-label="Answer options">
@@ -340,9 +340,9 @@ function ExamScreen({
                   role="radio"
                   aria-checked={on}
                   onClick={() => select(i)}
-                  className={`flex items-center gap-4 rounded-sm border px-4 py-3.5 text-left text-[1.02rem] transition-colors ${on ? 'border-forest bg-forest text-alabaster' : 'border-rule-strong bg-paper hover:border-forest hover:bg-forest-tint/50'}`}
+                  className={`flex items-center gap-3 rounded-xl border px-3.5 py-3.5 text-left text-[0.98rem] transition-colors sm:gap-4 sm:px-4 ${on ? 'border-brand bg-brand text-white' : 'border-line-strong bg-canvas hover:border-brand hover:bg-brand-tint/50'}`}
                 >
-                  <span className={`mono grid h-8 w-8 shrink-0 place-items-center rounded-sm border text-[0.85rem] font-bold ${on ? 'border-alabaster/50 text-alabaster' : 'border-rule-strong text-ink-soft'}`}>{letters[i]}</span>
+                  <span className={`mono grid h-8 w-8 shrink-0 place-items-center rounded-sm border text-[0.85rem] font-bold ${on ? 'border-white/50 text-white' : 'border-line-strong text-ink-soft'}`}>{letters[i]}</span>
                   {opt}
                 </button>
               )
@@ -351,10 +351,10 @@ function ExamScreen({
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
             <div className="flex gap-1.5" aria-hidden="true">
               {run.questions.map((_, i) => (
-                <span key={i} className={`h-1.5 w-6 rounded-full ${i < run.index ? 'bg-forest' : i === run.index ? 'bg-ochre' : 'bg-rule'}`} />
+                <span key={i} className={`h-1.5 w-6 rounded-full ${i < run.index ? 'bg-brand' : i === run.index ? 'bg-amber' : 'bg-line'}`} />
               ))}
             </div>
-            <button type="button" onClick={advance} className={`btn ${run.selected === null ? 'btn-secondary' : 'btn-primary'} min-w-[10rem]`}>
+            <button type="button" onClick={advance} className={`btn w-full sm:w-auto sm:min-w-[10rem] ${run.selected === null ? 'btn-secondary' : 'btn-primary'}`}>
               {isLast ? (run.selected === null ? 'Skip and submit' : 'Submit quiz') : run.selected === null ? 'Skip question' : 'Next question'}
             </button>
           </div>
@@ -371,26 +371,26 @@ function ExamScreen({
 
 function AwaitingPublish({ attempt }: { attempt: QuizAttempt }) {
   return (
-    <div className="mx-auto max-w-2xl rounded-md border border-rule-strong bg-alabaster p-8 text-center sm:p-12">
-      <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-forest-tint">
-        <CheckCircle2 className="h-7 w-7 text-forest" />
+    <div className="mx-auto max-w-2xl card p-6 text-center sm:p-12">
+      <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-tint">
+        <CheckCircle2 className="h-7 w-7 text-brand" />
       </span>
-      <h2 className="mt-5 text-[2rem]">Responses submitted</h2>
+      <h2 className="mt-5 text-[1.6rem] sm:text-[2rem]">Responses submitted</h2>
       <p className="mx-auto mt-3 max-w-md text-ink-soft">Waiting for the Quiz Master to publish results. Your rank, the leaderboard and the answer key will appear here on their own.</p>
-      <dl className="mx-auto mt-8 grid max-w-sm grid-cols-2 gap-px overflow-hidden rounded-sm border border-rule bg-rule text-left">
-        <div className="bg-paper px-4 py-3">
+      <dl className="mx-auto mt-8 grid max-w-sm grid-cols-2 gap-px overflow-hidden rounded-sm border border-line bg-line text-left">
+        <div className="bg-canvas px-4 py-3">
           <dt className="text-[0.75rem] text-ink-soft">Answered</dt>
           <dd className="mono text-[1.3rem] font-semibold">
             {attempt.attempted} of {attempt.total}
           </dd>
         </div>
-        <div className="bg-paper px-4 py-3">
+        <div className="bg-canvas px-4 py-3">
           <dt className="text-[0.75rem] text-ink-soft">Time taken</dt>
           <dd className="mono text-[1.3rem] font-semibold">{formatDuration(attempt.timeTakenSec)}</dd>
         </div>
       </dl>
       <p className="mt-8 flex items-center justify-center gap-2 text-[0.88rem] text-ink-soft" aria-live="polite">
-        <Hourglass className="h-4 w-4 animate-pulse text-ochre motion-reduce:animate-none" />
+        <Hourglass className="h-4 w-4 animate-pulse text-amber motion-reduce:animate-none" />
         Listening for the Quiz Master…
       </p>
     </div>
@@ -413,25 +413,25 @@ function Results({ student, attempt }: { student: DemoStudent; attempt?: QuizAtt
   return (
     <div className="space-y-6">
       {attempt ? (
-        <div className="grid overflow-hidden rounded-md border border-rule-strong bg-alabaster md:grid-cols-[auto_1fr]">
-          <div className={`flex flex-col items-center justify-center px-10 py-8 ${isTopper ? 'bg-forest text-alabaster' : 'bg-parchment'}`}>
-            <p className={`text-[0.8rem] ${isTopper ? 'text-alabaster/70' : 'text-ink-soft'}`}>Your rank</p>
-            <p className="mono text-[4rem] font-semibold leading-none">{rank}</p>
-            <p className={`mt-1 text-[0.85rem] ${isTopper ? 'text-alabaster/80' : 'text-ink-soft'}`}>of {ranked.length}</p>
+        <div className="grid overflow-hidden card md:grid-cols-[auto_1fr]">
+          <div className={`flex flex-col items-center justify-center px-8 py-6 sm:px-10 sm:py-8 ${isTopper ? 'bg-brand text-white' : 'bg-mist'}`}>
+            <p className={`text-[0.8rem] ${isTopper ? 'text-white/70' : 'text-ink-soft'}`}>Your rank</p>
+            <p className="mono text-[3.6rem] font-bold leading-none tracking-[-0.04em]">{rank}</p>
+            <p className={`mt-1 text-[0.85rem] ${isTopper ? 'text-white/80' : 'text-ink-soft'}`}>of {ranked.length}</p>
           </div>
-          <div className="p-6 sm:p-8">
-            <p className="flex items-center gap-2 text-[0.85rem] font-semibold text-available">
+          <div className="p-5 sm:p-8">
+            <p className="flex items-center gap-2 text-[0.85rem] font-semibold text-brand">
               <Award className="h-4 w-4" />
               Results published by the Quiz Master
             </p>
-            <h2 className="mt-1 text-[1.8rem] sm:text-[2.1rem]">{isTopper ? `Well done — ${ordinal(rank)} place this week.` : 'Here is how you did this week.'}</h2>
-            <dl className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-rule bg-rule">
+            <h2 className="mt-1 text-[1.4rem] sm:text-[2rem]">{isTopper ? `Well done — ${ordinal(rank)} place this week.` : 'Here is how you did this week.'}</h2>
+            <dl className="mt-5 grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-line bg-line">
               {[
                 ['Score', `${attempt.score}/${attempt.total}`],
                 ['Accuracy', `${accuracyOf(attempt).toFixed(1)}%`],
                 ['Time taken', formatDuration(attempt.timeTakenSec)],
               ].map(([k, v]) => (
-                <div key={k} className="bg-paper px-4 py-3">
+                <div key={k} className="bg-canvas px-4 py-3">
                   <dt className="text-[0.75rem] text-ink-soft">{k}</dt>
                   <dd className="mono mt-0.5 text-[1.35rem] font-semibold">{v}</dd>
                 </div>
@@ -440,16 +440,16 @@ function Results({ student, attempt }: { student: DemoStudent; attempt?: QuizAtt
           </div>
         </div>
       ) : (
-        <div className="rounded-md border border-rule-strong bg-alabaster p-6">
+        <div className="card p-6">
           <h2 className="text-[1.7rem]">Results are out</h2>
           <p className="mt-1 text-ink-soft">You did not take part in this quiz. The leaderboard and answer key are below for your revision.</p>
         </div>
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
-        <section className="rounded-md border border-rule-strong bg-alabaster p-6" aria-labelledby="lb-title">
-          <h3 id="lb-title" className="flex items-center gap-2 text-[1.45rem]">
-            <Trophy className="h-5 w-5 text-ochre" />
+        <section className="card p-5 sm:p-6" aria-labelledby="lb-title">
+          <h3 id="lb-title" className="flex items-center gap-2 text-[1.3rem]">
+            <Trophy className="h-5 w-5 text-amber" />
             Official Top 10
           </h3>
           <div className="mt-4">
@@ -457,16 +457,16 @@ function Results({ student, attempt }: { student: DemoStudent; attempt?: QuizAtt
           </div>
         </section>
 
-        <section className="rounded-md border border-rule-strong bg-alabaster p-6" aria-labelledby="key-title">
+        <section className="card p-5 sm:p-6" aria-labelledby="key-title">
           <button type="button" className="flex w-full items-center justify-between gap-3 text-left" onClick={() => setShowKey((v) => !v)} aria-expanded={showKey}>
-            <h3 id="key-title" className="text-[1.45rem]">
+            <h3 id="key-title" className="text-[1.3rem]">
               Answer key &amp; explanations
             </h3>
             <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${showKey ? 'rotate-180' : ''}`} />
           </button>
           {!showKey && <p className="mt-2 text-[0.9rem] text-ink-soft">{reviewQuestions.length} questions with the correct option and a short explanation.</p>}
           {showKey && (
-            <ol className="mt-4 divide-y divide-rule">
+            <ol className="mt-4 divide-y divide-line">
               {reviewQuestions.map((q, i) => {
                 const mine = attempt?.answers?.[i]
                 const correct = mine === q.answer
@@ -476,7 +476,7 @@ function Results({ student, attempt }: { student: DemoStudent; attempt?: QuizAtt
                       Q{i + 1} · {q.topic}
                     </p>
                     <p className="mt-1 font-semibold leading-snug">{q.question}</p>
-                    <p className="mt-2 flex items-start gap-2 text-[0.9rem] text-available">
+                    <p className="mt-2 flex items-start gap-2 text-[0.9rem] text-brand">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                       {letters[q.answer]}. {q.options[q.answer]}
                     </p>
@@ -495,10 +495,10 @@ function Results({ student, attempt }: { student: DemoStudent; attempt?: QuizAtt
         </section>
       </div>
 
-      <section className="rounded-md border border-rule-strong bg-parchment/60 p-6" aria-labelledby="cert-title">
+      <section className="rounded-2xl border border-line bg-mist p-5 sm:p-6" aria-labelledby="cert-title">
         <div className="flex flex-wrap items-center justify-between gap-4 print-hide">
           <div>
-            <h3 id="cert-title" className="text-[1.45rem]">
+            <h3 id="cert-title" className="text-[1.3rem]">
               Certificate of Merit
             </h3>
             <p className="text-[0.9rem] text-ink-soft">{isTopper ? 'You finished in the top three. Print your certificate below.' : 'Awarded to the top three each week.'}</p>

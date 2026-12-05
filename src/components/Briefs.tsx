@@ -6,9 +6,9 @@ import { Modal } from './Modal'
 
 export function DeadlineBadge({ lastDate, className = '' }: { lastDate: string; className?: string }) {
   const d = daysUntil(lastDate)
-  const tone = d < 0 ? 'bg-parchment text-ink-soft border-rule' : d <= 3 ? 'bg-live-tint text-live border-live/25' : d <= 10 ? 'bg-ochre-tint text-ochre border-ochre/25' : 'bg-forest-tint text-forest border-forest/20'
+  const tone = d < 0 ? 'bg-mist text-ink-soft border-line' : d <= 3 ? 'bg-live-tint text-live border-live/25' : d <= 10 ? 'bg-amber-tint text-amber border-amber/25' : 'bg-brand-tint text-brand border-brand/20'
   return (
-    <span className={`mono inline-flex shrink-0 items-center gap-1 rounded-sm border px-2 py-0.5 text-[0.72rem] font-semibold ${tone} ${className}`}>
+    <span className={`mono inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[0.72rem] font-semibold ${tone} ${className}`}>
       <CalendarClock className="h-3 w-3" aria-hidden="true" />
       {closingLabel(lastDate)}
     </span>
@@ -16,14 +16,14 @@ export function DeadlineBadge({ lastDate, className = '' }: { lastDate: string; 
 }
 
 export function CategoryTag({ children }: { children: string }) {
-  return <span className="inline-flex items-center rounded-sm bg-parchment px-2 py-0.5 text-[0.75rem] font-semibold text-ink-soft">{children}</span>
+  return <span className="inline-flex items-center rounded-full bg-mist px-2.5 py-0.5 text-[0.75rem] font-semibold text-ink-soft">{children}</span>
 }
 
 export function ExamCodes({ codes }: { codes: string[] }) {
   return (
     <span className="flex flex-wrap gap-1">
       {codes.map((c) => (
-        <span key={c} className="mono rounded-sm border border-rule px-1.5 py-px text-[0.68rem] text-ink-soft">
+        <span key={c} className="mono rounded-full border border-line px-2 py-px text-[0.68rem] text-ink-soft">
           {c}
         </span>
       ))}
@@ -41,7 +41,7 @@ export function AffairDrawer({ item, onClose, studentLink = true }: { item: Curr
       subtitle={item && <span>{item.category} brief · published {formatDate(item.date)}</span>}
       footer={
         studentLink && (
-          <Link to="/student?tab=affairs" className="btn btn-primary w-full sm:w-auto" onClick={onClose}>
+          <Link to="/student?tab=hub&view=affairs" className="btn btn-primary w-full sm:w-auto" onClick={onClose}>
             <GraduationCap className="h-4 w-4" />
             Bookmark it in the Student Portal
           </Link>
@@ -51,11 +51,11 @@ export function AffairDrawer({ item, onClose, studentLink = true }: { item: Curr
       {item && (
         <div className="space-y-6">
           <ExamCodes codes={item.exams} />
-          <p className="font-display text-[1.25rem] leading-relaxed text-ink">{item.summary}</p>
+          <p className="text-[1.05rem] leading-relaxed text-ink">{item.summary}</p>
           {item.keyFacts.length > 0 && (
             <div>
-              <h3 className="font-sans text-sm font-semibold tracking-normal">Facts to revise with it</h3>
-              <ul className="mt-3 divide-y divide-rule border-y border-rule">
+              <h3 className="font-sans text-sm font-semibold tracking-normal text-ink">Facts to revise with it</h3>
+              <ul className="mt-3 divide-y divide-line border-y border-line">
                 {item.keyFacts.map((f) => (
                   <li key={f} className="py-2.5 text-[0.95rem] text-ink-soft">
                     {f}
@@ -83,7 +83,7 @@ export function JobDrawer({ job, onClose, studentLink = true }: { job: JobOpenin
         job && (
           <div className="flex flex-wrap gap-2">
             {studentLink && (
-              <Link to="/student?tab=jobs" className="btn btn-primary" onClick={onClose}>
+              <Link to="/student?tab=hub&view=jobs" className="btn btn-primary" onClick={onClose}>
                 <GraduationCap className="h-4 w-4" />
                 Track in Student Portal
               </Link>
@@ -99,11 +99,11 @@ export function JobDrawer({ job, onClose, studentLink = true }: { job: JobOpenin
       {job && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mono rounded-sm bg-forest px-2 py-0.5 text-[0.72rem] font-semibold text-alabaster">{job.body}</span>
+            <span className="mono rounded-full bg-brand px-2.5 py-0.5 text-[0.72rem] font-semibold text-white">{job.body}</span>
             <DeadlineBadge lastDate={job.lastDate} />
           </div>
           <p className="text-[1.02rem] leading-relaxed text-ink">{job.summary}</p>
-          <dl className="divide-y divide-rule border-y border-rule text-[0.92rem]">
+          <dl className="divide-y divide-line border-y border-line text-[0.92rem]">
             {[
               ['Vacancies', <span className="mono font-semibold">{num(job.vacancies)}</span>],
               ['Qualification', job.qualification],
@@ -118,7 +118,7 @@ export function JobDrawer({ job, onClose, studentLink = true }: { job: JobOpenin
               </div>
             ))}
           </dl>
-          <p className="rounded-sm bg-parchment px-3 py-2.5 text-[0.82rem] text-ink-soft">
+          <p className="rounded-lg bg-mist px-3 py-2.5 text-[0.82rem] text-ink-soft">
             This is a demonstration notice. Always confirm dates and eligibility on the official website before applying.
           </p>
         </div>

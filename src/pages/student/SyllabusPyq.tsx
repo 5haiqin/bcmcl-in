@@ -24,16 +24,16 @@ export function SyllabusPyq({ student }: { student: DemoStudent }) {
     <div>
       <div role="tablist" aria-label="Exam" className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {examKeys.map((k) => (
-          <button key={k} type="button" role="tab" aria-selected={exam === k} onClick={() => setExam(k)} className={`shrink-0 rounded-sm border px-3.5 py-2 text-[0.88rem] font-semibold transition-colors ${exam === k ? 'border-forest bg-forest text-alabaster' : 'border-rule-strong bg-alabaster hover:border-ink'}`}>
+          <button key={k} type="button" role="tab" aria-selected={exam === k} onClick={() => setExam(k)} className={`shrink-0 rounded-full border px-3.5 py-2 text-[0.88rem] font-semibold transition-colors ${exam === k ? 'border-brand bg-brand text-white' : 'border-line-strong bg-card hover:border-ink'}`}>
             {k}
-            {k === student.syllabusKey && <span className={`ml-1.5 text-[0.7rem] font-normal ${exam === k ? 'text-alabaster/70' : 'text-ink-soft'}`}>your exam</span>}
+            {k === student.syllabusKey && <span className={`ml-1.5 text-[0.7rem] font-normal ${exam === k ? 'text-white/70' : 'text-ink-soft'}`}>your exam</span>}
           </button>
         ))}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <section className="rounded-md border border-rule-strong bg-alabaster" aria-labelledby="syl-title">
-          <div className="border-b border-rule p-6">
+        <section className="card" aria-labelledby="syl-title">
+          <div className="border-b border-line p-6">
             <div className="flex items-end justify-between gap-4">
               <div>
                 <h2 id="syl-title" className="text-[1.6rem]">
@@ -41,15 +41,15 @@ export function SyllabusPyq({ student }: { student: DemoStudent }) {
                 </h2>
                 <p className="text-[0.88rem] text-ink-soft">Tick a topic once you have finished one full round of it.</p>
               </div>
-              <p className="mono text-[2.2rem] font-semibold leading-none text-forest" aria-live="polite">
+              <p className="mono text-[2.2rem] font-semibold leading-none text-brand" aria-live="polite">
                 {percent}%
               </p>
             </div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-parchment" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Syllabus completion">
-              <div className="h-full rounded-full bg-forest transition-[width] duration-300" style={{ width: `${percent}%` }} />
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-mist" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Syllabus completion">
+              <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${percent}%` }} />
             </div>
           </div>
-          <div className="divide-y divide-rule">
+          <div className="divide-y divide-line">
             {syllabus[exam].map((g) => {
               const done = g.topics.filter((t) => checked.includes(topicKey(g.title, t))).length
               return (
@@ -66,8 +66,8 @@ export function SyllabusPyq({ student }: { student: DemoStudent }) {
                       const on = checked.includes(key)
                       return (
                         <li key={t}>
-                          <label className={`flex cursor-pointer items-start gap-2.5 rounded-sm px-2 py-1.5 text-[0.92rem] transition-colors hover:bg-parchment/70 ${on ? 'text-ink-soft line-through decoration-forest/40' : ''}`}>
-                            <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-forest)]" checked={on} onChange={() => actions.toggleSyllabusTopic(student.id, exam, key)} />
+                          <label className={`flex cursor-pointer items-start gap-2.5 rounded-sm px-2 py-1.5 text-[0.92rem] transition-colors hover:bg-mist/70 ${on ? 'text-ink-soft line-through decoration-brand/40' : ''}`}>
+                            <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-brand)]" checked={on} onChange={() => actions.toggleSyllabusTopic(student.id, exam, key)} />
                             {t}
                           </label>
                         </li>
@@ -87,9 +87,9 @@ export function SyllabusPyq({ student }: { student: DemoStudent }) {
           <p className="text-[0.88rem] text-ink-soft">Practice sets in the pattern of each paper. Full scanned papers are in the binders at the front desk.</p>
           <ul className="mt-4 grid gap-3">
             {pyqVault[exam].map((p) => (
-              <li key={p.id} className="rounded-md border border-rule-strong bg-alabaster p-5">
+              <li key={p.id} className="card p-5">
                 <div className="flex items-start gap-3">
-                  <FileText className="mt-1 h-5 w-5 shrink-0 text-forest" />
+                  <FileText className="mt-1 h-5 w-5 shrink-0 text-brand" />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold leading-snug">{p.title}</p>
                     <p className="mono mt-0.5 text-[0.76rem] text-ink-soft">
@@ -158,9 +158,9 @@ function PracticeModal({ paper, onClose }: { paper: PyqPaper | null; onClose: ()
                   {q.options.map((o, oi) => {
                     const isAnswer = oi === q.answer
                     const isChoice = choice === oi
-                    const tone = shown && isAnswer ? 'border-available bg-forest-tint text-forest' : isChoice && !isAnswer ? 'border-live/50 bg-live-tint text-live' : 'border-rule-strong bg-paper hover:border-ink'
+                    const tone = shown && isAnswer ? 'border-brand bg-brand-tint text-brand' : isChoice && !isAnswer ? 'border-live/50 bg-live-tint text-live' : 'border-line-strong bg-canvas hover:border-ink'
                     return (
-                      <button key={oi} type="button" disabled={choice !== undefined} onClick={() => setPicked((p) => ({ ...p, [qi]: oi }))} className={`flex items-center gap-2.5 rounded-sm border px-3 py-2 text-left text-[0.92rem] transition-colors disabled:cursor-default ${tone}`}>
+                      <button key={oi} type="button" disabled={choice !== undefined} onClick={() => setPicked((p) => ({ ...p, [qi]: oi }))} className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[0.92rem] transition-colors disabled:cursor-default ${tone}`}>
                         <span className="mono text-[0.78rem] font-bold">{letters[oi]}</span>
                         <span className="flex-1">{o}</span>
                         {shown && isAnswer && <CheckCircle2 className="h-4 w-4 shrink-0" />}

@@ -33,36 +33,24 @@ export function daysAgo(n: number): string {
 /* ------------------------------------------------------------------ */
 
 export type ShiftId = 'morning' | 'afternoon' | 'evening' | 'night' | 'cabin'
-export type PlanId = 'single' | 'double' | 'night' | 'cabin'
-export type ZoneId = 'hall' | 'cabin' | 'bay'
 export type ExamBody = 'WBPSC/WBCS' | 'SSC' | 'RRB' | 'Banking' | 'UPSC'
 export type TargetExam = 'WBCS' | 'SSC' | 'RRB' | 'Banking' | 'UPSC' | 'Other'
 export type AffairCategory = 'Polity' | 'Economy' | 'West Bengal' | 'National' | 'Science & Tech'
 
 export interface Shift {
   id: ShiftId
-  label: string
-  hours: string
-  /** Short label used on seat-map tabs. */
-  tab: string
-}
-
-export interface ShiftOption {
-  id: string
-  label: string
-  plan: PlanId
-  /** The seat-map shifts this option occupies. A double shift occupies two. */
-  covers: ShiftId[]
-}
-
-export interface Plan {
-  id: PlanId
   name: string
   hours: string
+  /** Monthly fee in rupees. */
   monthly: number
-  summary: string
-  includes: string[]
-  zones: ZoneId[]
+  /** Desks still open in this shift before any demo bookings. */
+  seatsOpen: number
+  /** Word used for one place: desk or cabin. */
+  unit: 'desk' | 'cabin'
+  /** Desk codes are this letter plus a number, e.g. A07 or C04. */
+  deskPrefix: 'A' | 'C'
+  deskCount: number
+  extra: string
 }
 
 export interface AddOn {
@@ -72,24 +60,6 @@ export interface AddOn {
   detail: string
 }
 
-export interface SeatZone {
-  id: ZoneId
-  name: string
-  prefix: string
-  count: number
-  description: string
-}
-
-export interface Seat {
-  id: string
-  zone: ZoneId
-  number: number
-  socket: string
-  lamp: boolean
-  lockerZone: string
-  note?: string
-}
-
 export interface CommitteeMember {
   id: string
   name: string
@@ -97,8 +67,8 @@ export interface CommitteeMember {
   since: number
   profession: string
   vision: string
-  /** Optional portrait. Leave empty to show the engraved monogram plate. */
-  photo?: string
+  /** Portrait in public/images. Replace with a real photo of the member. */
+  photo: string
 }
 
 export interface Achiever {
@@ -109,7 +79,7 @@ export interface Achiever {
   year: number
   shift: string
   quote: string
-  photo?: string
+  photo: string
 }
 
 export interface CurrentAffair {
@@ -161,14 +131,12 @@ export interface SeedAttempt {
 
 export interface DemoStudent {
   id: string
-  password: string
   name: string
   exam: string
   syllabusKey: SyllabusKey
+  /** Desk code, e.g. A07 (hall) or C04 (cabin). */
   seat: string
   shift: ShiftId
-  shiftLabel: string
-  plan: PlanId
   memberSince: string
   feeValidTill: string
   phone: string
@@ -238,158 +206,31 @@ export const library = {
 } as const
 
 export const stats = [
-  { value: '24×7', label: 'Access, all 365 days' },
-  { value: '48', label: 'Ergonomic desks' },
-  { value: 'Weekly', label: 'Live 5-minute quizzes' },
-  { value: '200 Mbps', label: 'Fibre Wi-Fi' },
+  { value: '24×7', label: 'Open' },
+  { value: '48', label: 'Desks' },
+  { value: 'Weekly', label: 'Live quiz' },
+  { value: '200 Mbps', label: 'Wi-Fi' },
 ] as const
 
 /* ------------------------------------------------------------------ */
-/* Shifts, plans, add-ons                                              */
+/* Shifts, fees, add-ons                                               */
 /* ------------------------------------------------------------------ */
 
 export const shifts: Shift[] = [
-  { id: 'morning', label: 'Morning', hours: '6 AM – 12 PM', tab: 'Morning 6AM–12PM' },
-  { id: 'afternoon', label: 'Afternoon', hours: '12 PM – 6 PM', tab: 'Afternoon 12PM–6PM' },
-  { id: 'evening', label: 'Evening', hours: '6 PM – 10 PM', tab: 'Evening 6PM–10PM' },
-  { id: 'night', label: 'Night Scholar', hours: '10 PM – 6 AM', tab: 'Night Scholar 10PM–6AM' },
-  { id: 'cabin', label: '24×7 Dedicated Cabin', hours: 'Round the clock', tab: '24×7 Dedicated Cabin' },
+  { id: 'morning', name: 'Morning', hours: '6 AM – 12 PM', monthly: 650, seatsOpen: 14, unit: 'desk', deskPrefix: 'A', deskCount: 36, extra: 'Window-side desks first' },
+  { id: 'afternoon', name: 'Afternoon', hours: '12 PM – 6 PM', monthly: 650, seatsOpen: 12, unit: 'desk', deskPrefix: 'A', deskCount: 36, extra: 'Quietest hours of the day' },
+  { id: 'evening', name: 'Evening', hours: '6 PM – 10 PM', monthly: 600, seatsOpen: 15, unit: 'desk', deskPrefix: 'A', deskCount: 36, extra: 'Fits after college or work' },
+  { id: 'night', name: 'Night Scholar', hours: '10 PM – 6 AM', monthly: 750, seatsOpen: 23, unit: 'desk', deskPrefix: 'A', deskCount: 36, extra: 'Night warden and CCTV on duty' },
+  { id: 'cabin', name: '24×7 Dedicated Cabin', hours: 'Round the clock', monthly: 1650, seatsOpen: 4, unit: 'cabin', deskPrefix: 'C', deskCount: 12, extra: 'Your own cabin, lockable shelf' },
 ]
 
-export const shiftOptions: ShiftOption[] = [
-  { id: 'morning', label: 'Morning · 6 AM – 12 PM', plan: 'single', covers: ['morning'] },
-  { id: 'afternoon', label: 'Afternoon · 12 PM – 6 PM', plan: 'single', covers: ['afternoon'] },
-  { id: 'evening', label: 'Evening · 6 PM – 10 PM', plan: 'single', covers: ['evening'] },
-  { id: 'morning-afternoon', label: 'Morning + Afternoon · 6 AM – 6 PM', plan: 'double', covers: ['morning', 'afternoon'] },
-  { id: 'afternoon-evening', label: 'Afternoon + Evening · 12 PM – 10 PM', plan: 'double', covers: ['afternoon', 'evening'] },
-  { id: 'night', label: 'Night Scholar · 10 PM – 6 AM', plan: 'night', covers: ['night'] },
-  { id: 'cabin', label: '24×7 Dedicated Cabin · round the clock', plan: 'cabin', covers: ['cabin'] },
-]
-
-export const plans: Plan[] = [
-  {
-    id: 'single',
-    name: 'Single Shift',
-    hours: '6 hours a day',
-    monthly: 650,
-    summary: 'One fixed shift — morning, afternoon or evening — at the same desk every day.',
-    includes: ['Fixed desk in the Study Hall or Reading Bay', 'Wi-Fi, power socket and RO water', 'Daily newspapers and magazines'],
-    zones: ['hall', 'bay'],
-  },
-  {
-    id: 'double',
-    name: 'Double Shift',
-    hours: '12 hours a day',
-    monthly: 1100,
-    summary: 'Two back-to-back shifts at one desk, for full-day preparation.',
-    includes: ['Same desk across both shifts', 'Priority for window-side desks', 'Weekly quiz and mentor desk access'],
-    zones: ['hall', 'bay'],
-  },
-  {
-    id: 'night',
-    name: 'Night Scholar',
-    hours: '10 PM – 6 AM',
-    monthly: 750,
-    summary: 'For aspirants who work or attend college by day and study through the night.',
-    includes: ['Night warden and CCTV on duty', 'Desk lamp at every night desk', 'Tea and filtered water through the night'],
-    zones: ['hall', 'bay'],
-  },
-  {
-    id: 'cabin',
-    name: '24×7 Reserved Cabin',
-    hours: 'Round the clock',
-    monthly: 1650,
-    summary: 'A partitioned personal cabin that is yours at any hour, with a lockable shelf.',
-    includes: ['Personal cabin with lockable shelf', 'Two power sockets and a desk lamp', 'Come and go at any hour'],
-    zones: ['cabin'],
-  },
-]
+/** Included with every shift. */
+export const inclusions = ['AC', 'Power socket', 'Wi-Fi', 'RO water'] as const
 
 export const addOns: AddOn[] = [
-  { id: 'locker', name: 'Personal Locker', monthly: 150, detail: 'Steel locker with your own key, for books and a laptop.' },
-  { id: 'digest', name: 'Weekly Printed Current Affairs Digest', monthly: 100, detail: 'A 16-page printed digest every Monday, compiled by our mentors.' },
+  { id: 'locker', name: 'Personal Locker', monthly: 150, detail: 'Steel locker with your own key' },
+  { id: 'digest', name: 'Printed Digest', monthly: 100, detail: 'Weekly current affairs digest, every Monday' },
 ]
-
-/* ------------------------------------------------------------------ */
-/* Reading hall seats (48)                                             */
-/* ------------------------------------------------------------------ */
-
-export const seatZones: SeatZone[] = [
-  {
-    id: 'hall',
-    name: 'Quiet Study Hall',
-    prefix: 'A',
-    count: 24,
-    description: 'Air-conditioned main hall. Six long desks, four aspirants each, facing the north windows.',
-  },
-  {
-    id: 'cabin',
-    name: 'Dedicated Cabin Zone',
-    prefix: 'C',
-    count: 12,
-    description: 'Partitioned personal cabins along the east wall, reserved round the clock.',
-  },
-  {
-    id: 'bay',
-    name: 'Reading & Newspaper Bay',
-    prefix: 'R',
-    count: 12,
-    description: 'Daylit bay beside the newspaper racks. Good for revision and reading.',
-  },
-]
-
-function buildSeats(): Seat[] {
-  const seats: Seat[] = []
-  for (let n = 1; n <= 24; n++) {
-    const row = Math.ceil(n / 4)
-    seats.push({
-      id: `A${String(n).padStart(2, '0')}`,
-      zone: 'hall',
-      number: n,
-      socket: 'Twin socket under desk',
-      lamp: true,
-      lockerZone: row <= 3 ? 'Locker bank 1 · west wall' : 'Locker bank 2 · west wall',
-      note: row === 1 ? 'Front row, beside the north windows' : n % 4 === 0 || n % 4 === 1 ? 'Aisle seat' : undefined,
-    })
-  }
-  for (let n = 1; n <= 12; n++) {
-    seats.push({
-      id: `C${String(n).padStart(2, '0')}`,
-      zone: 'cabin',
-      number: n,
-      socket: 'Two sockets + USB charger',
-      lamp: true,
-      lockerZone: 'Lockable shelf inside the cabin',
-      note: n <= 6 ? 'Inner row, beside the main hall' : 'Outer row, along the east wall',
-    })
-  }
-  for (let n = 1; n <= 12; n++) {
-    seats.push({
-      id: `R${String(n).padStart(2, '0')}`,
-      zone: 'bay',
-      number: n,
-      socket: n % 2 === 0 ? 'Single socket on desk edge' : 'Shared socket strip',
-      lamp: n > 6,
-      lockerZone: 'Locker bank 3 · near newspaper racks',
-      note: n <= 6 ? 'Window bench, natural light' : undefined,
-    })
-  }
-  return seats
-}
-
-export const seats: Seat[] = buildSeats()
-
-/**
- * Share of seats already taken in each shift. The seat map spreads these
- * deterministically, so the same seats show as reserved on every visit.
- */
-export const baseOccupancy: Record<ShiftId, number> = {
-  morning: 0.58,
-  afternoon: 0.42,
-  evening: 0.66,
-  night: 0.34,
-  cabin: 0.58,
-}
 
 /* ------------------------------------------------------------------ */
 /* Founders & Governing Committee (demo names)                         */
@@ -398,6 +239,7 @@ export const baseOccupancy: Record<ShiftId, number> = {
 export const committee: CommitteeMember[] = [
   {
     id: 'founder',
+    photo: '/images/leader-1.jpg',
     name: 'Sri Amitabha Mukherjee',
     role: 'Founder',
     since: 2016,
@@ -407,6 +249,7 @@ export const committee: CommitteeMember[] = [
   },
   {
     id: 'president',
+    photo: '/images/leader-2.jpg',
     name: 'Dr. Sharmistha Ghosh',
     role: 'President',
     since: 2018,
@@ -416,6 +259,7 @@ export const committee: CommitteeMember[] = [
   },
   {
     id: 'secretary',
+    photo: '/images/leader-3.jpg',
     name: 'Sri Partha Sarathi Banerjee',
     role: 'Secretary',
     since: 2016,
@@ -425,6 +269,7 @@ export const committee: CommitteeMember[] = [
   },
   {
     id: 'coordinator',
+    photo: '/images/leader-4.jpg',
     name: 'Sri Subhankar Mondal',
     role: 'Chief Coordinator',
     since: 2019,
@@ -434,6 +279,7 @@ export const committee: CommitteeMember[] = [
   },
   {
     id: 'mentor',
+    photo: '/images/leader-5.jpg',
     name: 'Prof. Anirban Sen',
     role: 'Academic Mentor',
     since: 2020,
@@ -443,6 +289,7 @@ export const committee: CommitteeMember[] = [
   },
   {
     id: 'treasurer',
+    photo: '/images/leader-6.jpg',
     name: 'Smt. Rina Majumdar',
     role: 'Treasurer & Women Members’ Advocate',
     since: 2021,
@@ -459,6 +306,7 @@ export const committee: CommitteeMember[] = [
 export const achievers: Achiever[] = [
   {
     id: 'a1',
+    photo: '/images/achiever-1.jpg',
     name: 'Indranil Sarkar',
     exam: 'UPSC CSE',
     post: 'Indian Revenue Service (IT)',
@@ -468,6 +316,7 @@ export const achievers: Achiever[] = [
   },
   {
     id: 'a2',
+    photo: '/images/achiever-2.jpg',
     name: 'Sayantani Ghosh',
     exam: 'WBCS (Exe.)',
     post: 'Group A — WBCS (Executive)',
@@ -477,6 +326,7 @@ export const achievers: Achiever[] = [
   },
   {
     id: 'a3',
+    photo: '/images/achiever-3.jpg',
     name: 'Moumita Dutta',
     exam: 'SSC CGL',
     post: 'Assistant Section Officer',
@@ -486,15 +336,17 @@ export const achievers: Achiever[] = [
   },
   {
     id: 'a4',
+    photo: '/images/achiever-4.jpg',
     name: 'Arnab Pal',
     exam: 'RRB NTPC',
     post: 'Station Master',
     year: 2023,
-    shift: 'Double Shift',
+    shift: 'Afternoon',
     quote: 'The PYQ binders at the front desk were my real coaching centre.',
   },
   {
     id: 'a5',
+    photo: '/images/achiever-5.jpg',
     name: 'Sneha Kumari',
     exam: 'IBPS PO',
     post: 'Probationary Officer',
@@ -503,31 +355,14 @@ export const achievers: Achiever[] = [
     quote: 'I came after college every evening. The quiet here is the kind you cannot find at home.',
   },
   {
-    id: 'a6',
-    name: 'Tanmoy Roy',
-    exam: 'WBPSC Clerkship',
-    post: 'Lower Division Assistant',
-    year: 2022,
-    shift: 'Afternoon',
-    quote: 'Mentor hours on Sundays helped me plan my Bengali descriptive paper properly.',
-  },
-  {
     id: 'a7',
+    photo: '/images/achiever-6.jpg',
     name: 'Md. Imran Ansari',
     exam: 'SSC CHSL',
     post: 'Lower Division Clerk',
     year: 2023,
     shift: 'Morning',
     quote: 'Fast Wi-Fi meant every mock test ran without a single drop. Small thing, big difference.',
-  },
-  {
-    id: 'a8',
-    name: 'Puja Mahato',
-    exam: 'RRB NTPC',
-    post: 'Commercial cum Ticket Clerk',
-    year: 2025,
-    shift: 'Reading Bay',
-    quote: 'The newspaper bay made reading The Hindu a habit, not a chore.',
   },
 ]
 
@@ -897,14 +732,11 @@ export const pastQuizzes = [
 export const demoStudents: DemoStudent[] = [
   {
     id: 'BCM-24-0117',
-    password: 'aritra@bcmcl',
     name: 'Aritra Banerjee',
     exam: 'WBCS',
     syllabusKey: 'WBCS',
     seat: 'A07',
     shift: 'morning',
-    shiftLabel: 'Morning · 6 AM – 12 PM',
-    plan: 'single',
     memberSince: '2024-03-04',
     feeValidTill: daysFromNow(23),
     phone: '+91 90000 11117',
@@ -912,14 +744,11 @@ export const demoStudents: DemoStudent[] = [
   },
   {
     id: 'BCM-25-0342',
-    password: 'priya@bcmcl',
     name: 'Priya Mahato',
     exam: 'SSC CGL',
     syllabusKey: 'SSC CGL',
-    seat: 'R03',
+    seat: 'A19',
     shift: 'evening',
-    shiftLabel: 'Evening · 6 PM – 10 PM',
-    plan: 'single',
     memberSince: '2025-01-13',
     feeValidTill: daysFromNow(9),
     phone: '+91 90000 13342',
@@ -927,14 +756,11 @@ export const demoStudents: DemoStudent[] = [
   },
   {
     id: 'BCM-23-0089',
-    password: 'rohit@bcmcl',
     name: 'Rohit Verma',
     exam: 'RRB NTPC',
     syllabusKey: 'RRB NTPC',
     seat: 'C04',
     shift: 'cabin',
-    shiftLabel: '24×7 Dedicated Cabin',
-    plan: 'cabin',
     memberSince: '2023-08-21',
     feeValidTill: daysFromNow(17),
     phone: '+91 90000 10089',
@@ -943,8 +769,6 @@ export const demoStudents: DemoStudent[] = [
 ]
 
 export const adminAccount = {
-  username: 'quizmaster',
-  password: 'bcmcl@2026',
   name: 'Prof. Anirban Sen',
   role: 'Quiz Master · Academic Mentor',
 }
@@ -960,10 +784,9 @@ export const seedEnquiries = [
     mobile: '+91 90000 24127',
     email: 'subhajit.k@example.com',
     exam: 'WBCS' as TargetExam,
-    shiftOption: 'night',
-    seat: 'A18',
+    shift: 'night' as ShiftId,
+    desk: 'A18',
     addOns: ['locker'] as AddOn['id'][],
-    plan: 'night' as PlanId,
     monthly: 900,
     submittedAt: Date.now() - 3 * DAY,
     status: 'Seat Confirmed' as const,
@@ -974,11 +797,10 @@ export const seedEnquiries = [
     mobile: '+91 90000 24133',
     email: 'rimpa.bauri@example.com',
     exam: 'SSC' as TargetExam,
-    shiftOption: 'morning-afternoon',
-    seat: 'R05',
+    shift: 'afternoon' as ShiftId,
+    desk: 'A05',
     addOns: ['digest'] as AddOn['id'][],
-    plan: 'double' as PlanId,
-    monthly: 1200,
+    monthly: 750,
     submittedAt: Date.now() - 1 * DAY,
     status: 'Contacted' as const,
   },
@@ -988,10 +810,9 @@ export const seedEnquiries = [
     mobile: '+91 90000 24139',
     email: 'aniket.prasad@example.com',
     exam: 'RRB' as TargetExam,
-    shiftOption: 'cabin',
-    seat: 'C09',
+    shift: 'cabin' as ShiftId,
+    desk: 'C09',
     addOns: [] as AddOn['id'][],
-    plan: 'cabin' as PlanId,
     monthly: 1650,
     submittedAt: Date.now() - 5 * 60 * 60 * 1000,
     status: 'Pending Review' as const,
@@ -1211,24 +1032,11 @@ export const pyqVault: Record<SyllabusKey, PyqPaper[]> = {
 
 export const imagery = {
   hero: {
-    src: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=72',
-    alt: 'Rows of study desks under warm lamps in a quiet library hall',
-    caption: 'The Quiet Study Hall before the morning shift',
+    src: '/images/hero-study-hall.jpg',
+    alt: 'Quiet study desks with warm lamps, laptops and notebooks',
   },
-  facilityHall: {
-    src: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=70',
-    alt: 'A long reading room lined with bookshelves',
-  },
-  facilityNotes: {
-    src: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1000&q=70',
-    alt: 'An aspirant writing notes beside an open book',
-  },
-  facilityNight: {
-    src: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1000&q=70',
-    alt: 'Notebook, pencil and books on a desk',
-  },
-  quiz: {
-    src: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=70',
-    alt: 'Library shelves lit by afternoon light',
+  night: {
+    src: '/images/night-study.jpg',
+    alt: 'An evening study cubicle with a desk lamp and exam notes',
   },
 }

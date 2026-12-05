@@ -71,7 +71,7 @@ export function StreakBars({ days, compact = false }: { days: { key: string; dat
       {days.map((d) => (
         <div key={d.key} className="flex h-full flex-1 flex-col justify-end" title={`${formatDate(d.date, { day: 'numeric', month: 'short' })}: ${d.minutes} min`}>
           <div
-            className={`w-full rounded-t-[2px] ${d.today ? 'bg-ochre' : d.minutes ? 'bg-forest' : 'bg-rule'}`}
+            className={`w-full rounded-t-[4px] ${d.today ? 'bg-amber' : d.minutes ? 'bg-brand' : 'bg-line'}`}
             style={{ height: `${d.minutes ? Math.max(6, (d.minutes / max) * 100) : 4}%` }}
           />
         </div>
@@ -142,10 +142,10 @@ export function FocusTimer({ student }: { student: DemoStudent }) {
   const activePreset = presets.find((p) => p.min * 60 === timer.durationSec)
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-      <section className="rounded-md border border-rule-strong bg-alabaster p-6 sm:p-8" aria-labelledby="timer-title">
-        <h2 id="timer-title" className="text-[1.8rem]">
-          Study focus timer
+    <div className="grid gap-5 xl:grid-cols-[1.3fr_1fr]">
+      <section className="card p-5 sm:p-7" aria-labelledby="timer-title">
+        <h2 id="timer-title" className="text-[1.45rem] sm:text-[1.6rem]">
+          Focus timer
         </h2>
         <p className="mt-1 text-[0.92rem] text-ink-soft">Pick a length, put your phone face down, and start. Log the session when you finish.</p>
 
@@ -157,10 +157,10 @@ export function FocusTimer({ student }: { student: DemoStudent }) {
               disabled={running}
               onClick={() => pick(p.min)}
               aria-pressed={activePreset?.min === p.min}
-              className={`rounded-sm border px-3.5 py-2 text-left transition-colors disabled:opacity-50 ${activePreset?.min === p.min ? 'border-forest bg-forest text-alabaster' : 'border-rule-strong bg-paper hover:border-ink'}`}
+              className={`min-w-[5.5rem] flex-1 rounded-xl border px-3.5 py-2 text-left transition-colors disabled:opacity-50 sm:flex-none ${activePreset?.min === p.min ? 'border-brand bg-brand text-white' : 'border-line-strong bg-canvas hover:border-ink'}`}
             >
               <span className="mono block text-[1rem] font-semibold">{p.min} min</span>
-              <span className={`block text-[0.72rem] ${activePreset?.min === p.min ? 'text-alabaster/75' : 'text-ink-soft'}`}>{p.label}</span>
+              <span className={`block text-[0.72rem] ${activePreset?.min === p.min ? 'text-white/75' : 'text-ink-soft'}`}>{p.label}</span>
             </button>
           ))}
           <form
@@ -185,24 +185,24 @@ export function FocusTimer({ student }: { student: DemoStudent }) {
         </div>
 
         <div className="mt-8 flex flex-col items-center">
-          <div className="relative h-64 w-64 sm:h-72 sm:w-72">
+          <div className="relative h-60 w-60 sm:h-72 sm:w-72">
             <svg viewBox="0 0 260 260" className="h-full w-full -rotate-90" aria-hidden="true">
-              <circle cx="130" cy="130" r={r} fill="none" stroke="#EFEAE0" strokeWidth="10" />
-              <circle cx="130" cy="130" r={r} fill="none" stroke={complete ? '#A85324' : '#1B4332'} strokeWidth="10" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - progress)} style={{ transition: 'stroke-dashoffset 250ms linear' }} />
+              <circle cx="130" cy="130" r={r} fill="none" stroke="#EEF2F0" strokeWidth="10" />
+              <circle cx="130" cy="130" r={r} fill="none" stroke={complete ? '#D97706' : '#0F7657'} strokeWidth="10" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - progress)} style={{ transition: 'stroke-dashoffset 250ms linear' }} />
               {Array.from({ length: 60 }).map((_, i) => {
                 const a = (i / 60) * Math.PI * 2
-                return <line key={i} x1={130 + 104 * Math.cos(a)} y1={130 + 104 * Math.sin(a)} x2={130 + (i % 5 === 0 ? 97 : 100) * Math.cos(a)} y2={130 + (i % 5 === 0 ? 97 : 100) * Math.sin(a)} stroke="#C9BFAC" strokeWidth="1" />
+                return <line key={i} x1={130 + 104 * Math.cos(a)} y1={130 + 104 * Math.sin(a)} x2={130 + (i % 5 === 0 ? 97 : 100) * Math.cos(a)} y2={130 + (i % 5 === 0 ? 97 : 100) * Math.sin(a)} stroke="#CBD5CF" strokeWidth="1" />
               })}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <p className="mono text-[3.4rem] font-semibold leading-none tabular-nums sm:text-[3.8rem]" role="timer" aria-live="off">
+              <p className="mono text-[3.1rem] font-bold leading-none tracking-[-0.04em] tabular-nums sm:text-[3.8rem]" role="timer" aria-live="off">
                 {clock(remaining)}
               </p>
               <p className="mt-2 text-[0.85rem] text-ink-soft">{complete ? 'Session complete' : running ? 'Focusing…' : elapsed > 0 ? 'Paused' : `${Math.round(timer.durationSec / 60)}-minute session`}</p>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <div className="mt-6 grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-center">
             {running ? (
               <button type="button" className="btn btn-secondary min-w-[8rem]" onClick={pause}>
                 <Pause className="h-4 w-4" />
@@ -218,7 +218,7 @@ export function FocusTimer({ student }: { student: DemoStudent }) {
               <RotateCcw className="h-4 w-4" />
               Reset
             </button>
-            <button type="button" className={`btn ${complete ? 'btn-primary' : 'btn-secondary'}`} onClick={log} disabled={minutesDone < 1}>
+            <button type="button" className={`btn col-span-2 ${complete ? 'btn-primary' : 'btn-secondary'}`} onClick={log} disabled={minutesDone < 1}>
               <Save className="h-4 w-4" />
               Log Completed Session{minutesDone >= 1 ? ` (${minutesDone} min)` : ''}
             </button>
@@ -227,25 +227,25 @@ export function FocusTimer({ student }: { student: DemoStudent }) {
         </div>
       </section>
 
-      <section className="rounded-md border border-rule-strong bg-alabaster p-6 sm:p-8" aria-labelledby="streak-title">
-        <h2 id="streak-title" className="text-[1.8rem]">
+      <section className="card p-5 sm:p-7" aria-labelledby="streak-title">
+        <h2 id="streak-title" className="text-[1.45rem] sm:text-[1.6rem]">
           Daily streak
         </h2>
         <div className="mt-5 flex items-center gap-4">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-ochre-tint">
-            <Flame className="h-7 w-7 text-ochre" />
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-amber-tint">
+            <Flame className="h-7 w-7 text-amber" />
           </span>
           <p>
             <span className="mono text-[2.4rem] font-semibold leading-none">{stats.streak}</span>
             <span className="ml-2 text-ink-soft">day{stats.streak === 1 ? '' : 's'} in a row</span>
           </p>
         </div>
-        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-sm border border-rule bg-rule">
-          <div className="bg-paper px-4 py-3">
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
+          <div className="bg-canvas px-4 py-3">
             <dt className="text-[0.75rem] text-ink-soft">Today</dt>
             <dd className="mono text-[1.3rem] font-semibold">{(stats.today / 60).toFixed(1)} h</dd>
           </div>
-          <div className="bg-paper px-4 py-3">
+          <div className="bg-canvas px-4 py-3">
             <dt className="text-[0.75rem] text-ink-soft">Last 7 days</dt>
             <dd className="mono text-[1.3rem] font-semibold">{(stats.week / 60).toFixed(1)} h</dd>
           </div>
@@ -254,7 +254,7 @@ export function FocusTimer({ student }: { student: DemoStudent }) {
           <StreakBars days={stats.days} />
           <div className="mono mt-2 flex justify-between text-[0.7rem] text-ink-soft">
             <span>{formatDate(stats.days[0].date, { day: 'numeric', month: 'short' })}</span>
-            <span className="text-ochre">Today</span>
+            <span className="text-amber">Today</span>
           </div>
         </div>
         <p className="mt-5 text-[0.85rem] text-ink-soft">A day counts towards your streak when at least one session is logged.</p>

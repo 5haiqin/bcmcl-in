@@ -1,7 +1,7 @@
 import type { QuizAttempt } from '../store/demoStore'
 import { formatDuration } from '../lib/format'
 
-const podium = ['#B8862E', '#8A8F8A', '#A85324']
+const podium = ['#B8862E', '#8A8F8A', '#D97706']
 
 export function accuracyOf(a: Pick<QuizAttempt, 'score' | 'attempted'>): number {
   return a.attempted ? (a.score / a.attempted) * 100 : 0
@@ -65,14 +65,14 @@ export function Leaderboard({ ranked, limit, highlightId, caption, showLive }: L
 
 function Row({ a, rank, mine, showLive }: { a: QuizAttempt; rank: number; mine: boolean; showLive?: boolean }) {
   return (
-    <tr className={`border-b border-rule ${mine ? 'bg-forest-tint' : rank <= 3 ? 'bg-ochre-tint/35' : ''}`}>
+    <tr className={`border-b border-line ${mine ? 'bg-brand-tint' : rank <= 3 ? 'bg-amber-tint/35' : ''}`}>
       <td className="py-2.5 pr-2">
         <RankMark rank={rank} />
       </td>
       <td className="py-2.5 pr-3">
-        <span className={`font-semibold ${mine ? 'text-forest' : ''}`}>{a.name}</span>
-        {mine && <span className="ml-2 rounded-sm bg-forest px-1.5 py-px text-[0.68rem] font-semibold text-alabaster">You</span>}
-        {showLive && !a.seeded && <span className="ml-2 rounded-sm bg-ochre-tint px-1.5 py-px text-[0.68rem] font-semibold text-ochre">Live entry</span>}
+        <span className={`font-semibold ${mine ? 'text-brand' : ''}`}>{a.name}</span>
+        {mine && <span className="ml-2 rounded-full bg-brand px-2 py-px text-[0.68rem] font-semibold text-white">You</span>}
+        {showLive && !a.seeded && <span className="ml-2 rounded-sm bg-amber-tint px-1.5 py-px text-[0.68rem] font-semibold text-amber">Live entry</span>}
         <span className="block text-[0.76rem] text-ink-soft">{a.exam}</span>
       </td>
       <td className="mono py-2.5 pr-3 text-right font-semibold">
