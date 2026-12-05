@@ -68,9 +68,9 @@ export function Hero() {
 
           <dl className="mt-9 grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 bg-night-card sm:grid-cols-4">
             {stats.map((s, i) => (
-              <div key={s.label} className={`px-4 py-3.5 ${i % 2 === 1 ? 'border-l border-white/10' : ''} ${i >= 2 ? 'border-t border-white/10 sm:border-t-0' : ''} ${i === 2 ? 'sm:border-l' : ''}`}>
+              <div key={s.label} className={`px-4 py-3.5 lg:px-3 xl:px-4 ${i % 2 === 1 ? 'border-l border-white/10' : ''} ${i >= 2 ? 'border-t border-white/10 sm:border-t-0' : ''} ${i === 2 ? 'sm:border-l' : ''}`}>
                 <dt className="text-[0.75rem] text-white/50">{s.label}</dt>
-                <dd className="mono mt-0.5 text-[1.2rem] font-bold tracking-[-0.03em] sm:text-[1.3rem]">{s.value}</dd>
+                <dd className="mono mt-0.5 whitespace-nowrap text-[1.2rem] font-bold tracking-[-0.03em] sm:text-[1.3rem] lg:text-[1.1rem] xl:text-[1.3rem]">{s.value}</dd>
               </div>
             ))}
           </dl>
@@ -138,7 +138,7 @@ function ShiftCard({ shift, open }: { shift: Shift; open: number }) {
   const premium = shift.unit === 'cabin'
   const full = open === 0
   return (
-    <article className={`flex h-full flex-col p-5 ${premium ? 'card-dark' : 'card'}`}>
+    <article className={`flex h-full flex-col p-5 lg:p-4 ${premium ? 'card-dark' : 'card'}`}>
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-[1.12rem] leading-tight">{shift.name}</h3>
         <span className={`chip shrink-0 ${full ? 'bg-amber-tint text-amber' : premium ? 'bg-brand/25 text-brand-glow' : 'bg-brand-tint text-brand'}`}>
@@ -148,10 +148,10 @@ function ShiftCard({ shift, open }: { shift: Shift; open: number }) {
       </div>
       <p className={`mono mt-1 text-[0.82rem] ${premium ? 'text-white/60' : 'text-ink-soft'}`}>{shift.hours}</p>
       <p className="mt-5 flex items-baseline gap-1">
-        <span className="mono text-[2rem] font-bold leading-none tracking-[-0.04em]">{inr(shift.monthly)}</span>
+        <span className="mono text-[2rem] font-bold leading-none tracking-[-0.04em] lg:text-[1.7rem]">{inr(shift.monthly)}</span>
         <span className={`text-[0.82rem] ${premium ? 'text-white/55' : 'text-ink-soft'}`}>/ month</span>
       </p>
-      <ul className="mt-5 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[0.82rem]">
+      <ul className="mt-5 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[0.82rem] lg:grid-cols-1">
         {inclusions.map((x) => (
           <li key={x} className="flex items-center gap-1.5">
             <Check className={`h-3.5 w-3.5 shrink-0 ${premium ? 'text-brand-glow' : 'text-brand'}`} aria-hidden="true" />

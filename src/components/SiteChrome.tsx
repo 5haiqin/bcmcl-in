@@ -104,7 +104,7 @@ export function SiteHeader() {
                 const on = active === l.id
                 return (
                   <li key={l.id}>
-                    <Link to={l.to} aria-current={on ? 'page' : undefined} className={`relative block rounded-full px-3.5 py-2 text-[0.9rem] font-medium transition-colors ${on ? 'text-white' : 'text-white/65 hover:text-white'}`}>
+                    <Link to={l.to} aria-current={on ? 'page' : undefined} className={`relative block whitespace-nowrap rounded-full px-2.5 py-2 text-[0.86rem] font-medium transition-colors xl:px-3.5 xl:text-[0.9rem] ${on ? 'text-white' : 'text-white/65 hover:text-white'}`}>
                       {on && <motion.span layoutId="desktop-nav-pill" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
                       <span className="relative">{l.label}</span>
                     </Link>
@@ -118,11 +118,11 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <QuickSignUpButton />
           <Link to="/student" className="btn btn-on-dark btn-sm btn-pill hidden lg:inline-flex">
-            <GraduationCap className="h-4 w-4" />
+            <GraduationCap className="hidden h-4 w-4 xl:block" />
             Student Portal
           </Link>
           <Link to="/admin" className="btn btn-white btn-sm btn-pill hidden lg:inline-flex">
-            <ShieldCheck className="h-4 w-4" />
+            <ShieldCheck className="hidden h-4 w-4 xl:block" />
             Admin Panel
           </Link>
         </div>
